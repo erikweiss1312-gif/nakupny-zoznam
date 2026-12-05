@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nákupný zoznam</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{
+  --bg:#F2F6F1; --card:#FFFFFF; --ink:#1C2A24; --muted:#6B7B73; --line:#E0E8E2;
+  --accent:#2E9E6A; --accent-soft:#DDF1E6; --danger:#D9503C; --chip:#E8EFE9;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121A16; --card:#1B2620; --ink:#E7F0EA; --muted:#8FA196; --line:#2A3830;
+    --accent:#4CC38A; --accent-soft:#1F3A2C; --danger:#F0705C; --chip:#24312A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121A16; --card:#1B2620; --ink:#E7F0EA; --muted:#8FA196; --line:#2A3830;
+  --accent:#4CC38A; --accent-soft:#1F3A2C; --danger:#F0705C; --chip:#24312A; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:17px;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:20px 16px 120px}
+h1{font-size:30px;font-weight:800;margin:8px 0 4px;letter-spacing:-.5px}
+.sub{color:var(--muted);margin:0 0 16px;font-weight:600}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s ease}
+.add{display:flex;gap:8px;margin-bottom:12px}
+.add input{flex:1;min-width:0;font:inherit;font-weight:600;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.add input:focus{border-color:var(--accent)}
+.add button{font:inherit;font-weight:800;border:0;border-radius:16px;background:var(--accent);color:#fff;padding:0 20px;cursor:pointer}
+:root:not([data-theme="light"]) .add button{color:#0E1B14}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-weight:600;font-size:15px;border:0;border-radius:99px;background:var(--chip);color:var(--ink);padding:8px 14px;cursor:pointer}
+.chip:active{transform:scale(.96)}
+.group{margin-top:18px}
+.group h2{font-size:16px;font-weight:800;margin:0 0 8px 4px;color:var(--muted)}
+.list{background:var(--card);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);min-height:56px}
+.item:last-child{border-bottom:0}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--accent);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,transform .15s}
+.tick svg{width:16px;height:16px;stroke:#fff;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.item.done .tick{background:var(--accent);animation:pop .25s}
+.item.done .tick svg{opacity:1}
+@keyframes pop{50%{transform:scale(1.2)}}
+.name{flex:1;font-weight:600;font-size:18px;padding:10px 0;cursor:pointer;word-break:break-word}
+.item.done .name{text-decoration:line-through;color:var(--muted)}
+.del{flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:22px;border-radius:12px;cursor:pointer}
+.del:hover{color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:36px 10px;font-weight:600}
+.empty b{display:block;font-size:40px;margin-bottom:6px}
+.foot{display:flex;justify-content:center;margin-top:22px}
+.clear{font:inherit;font-weight:700;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:10px 18px;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 12px 12px 18px;border-radius:16px;display:flex;align-items:center;gap:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{font:inherit;font-weight:800;border:0;background:none;color:var(--accent);cursor:pointer;padding:6px 8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2E9E6A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nákupy">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEE0lEQVR4nO3dQa7TQBBF0fcR64E1MYX1MIU1sSMGlqLw819wbHd1VfU9QyRQu+vi2FHivH359V3ARz7NXgDyIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARB6zPsxcASfrz7efjH379/SN+Jffe+EmNiT5s4tGsSohjjp1Z3ItPhGuOCQ6UcfhvnUEc0c7MOLgP4gh1frqRfRBHnKvmGtYHcQS5dqIxfRAHLOKIMOI/esDJgziGi78FvQpxjFW3DBHHUKPLGP3vEwcs4hil9AvKhjiGaFCGiGOEHmWIOC7XpgwRx7U6lSHiuFB8GaM//kMc12h2ztgQxwValiHiOG9WGQEfKSWOU7qeMzbEcdzEMmI+iU4c9YR9R4E4Dmp8qXFDHEesUIaI44BFyhBfpH7VlDJmfVeWM8cLlipDxLHfamUoz8tKzgdU3PR+s8uZ/AiG5A+o2KxzBfrOtDhKPKBCC5ehWdccVR5QsXIZmhJHlQdULF6G4uOo9YCKeHnKUHAchR5QseCN66O4OAo9oIIyNoXfBBs0Qsq4CYqjyiAp417hM8fmwnFSxjvl49BFQ6WMRxFx5L+56H17fFiHM8fm8IB5s8vpE4cOjZkynmgVh14cNmU81y0O7R45ZfxXwziU+AKzUBnqGof+1wc3rntExDFrU1wBlLFT2zPH5rEDytiveRz6twbKeElQHBk+IUwZr+p/5thQxgFxcVTfqQWFnjmW6qPBwUa/rDTYsj16HOaEa44eG/dEmwOcc0HaZvsedTq0aXcrnTbxptlBzbyVbbaVzQ5H09/naLOhbQ7k3vw3wRpsa4ND+ND8OFR8c0sv/rkUcajsFhdd9k5Z4lDBjS634FclikMLbHctueJQnT6qrPOMdHGowr7nX+ElMsah3LufeW3XShqHss4g56oGyRuH8k0i23pGSx2HMs0jz0rCZI9DOaaSYQ3xCsSh2bNZswxViUPzJrRsGSoUh2bMaeUyVCsOxU5r8TJULg4xs0D14lBIHySoonFo8PAoY1M1Dg0bIWXcFI5DAwZJGfdqx6FLx0kZ75SPQxcNlTIedYhDp0dLGR+a/NOhI7z0nBayeKLJmePe/nlTxnMNzxz3kv/QdXLN48AZDV9WcBXigEUcsIgDFnHAIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARByzigEUcsIgDFnHAIg5YxAGLOGARByzigPUX4ZArfa8zpVgAAAAASUVORK5CYII=">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEaUlEQVR4nO3dS44TMRhF4duI9cCamDbrYQprYkcMIkVNJ52u1HX9rzrfEAnhsg+OgZR5+fb7VcBeX7IHgN4ICBYCgoWAYCEgWAgIFgKChYBgISBYCAgWAoKFgGAhIFgICBYCgoWAYCEgWAgIFgKChYBgISBYCAgWAoKFgGAhIFgICBYCgoWAYCEgWAgIFgKChYBgISBYCAgWAoKFgGAhIFgICBYCgoWAYCEgWAgIFgKChYBgISBYCAgWAoKFgGD5mj0AfOLvj1+3P/j9z8/4kdz1wv9YWNPdbm6ll0RA5WxM563EjDgD1bKjnt0/awl2oCqWRBC/FbEDlbBqC4nfiggIFgLKt3bbCN6ECCjZEesd2RABZUr809MqBJTm0HrC0iSgHAP2ngsCSjCmHhHQYDGZElC0SduPCCjYsHpEQJHm1SMCCjOyHhFQjKn1iIACDK5HBHS0xHpivhtEQAeavfdcENBRzlCPCOgg6fWEfbeVgNZLrycSAS1WoZ7Ir9YT0DTBL2YQ0EoVtp9gBLRMhXri3wvjcoU10uvJeruZHWiB09YjAvKduR4RkOnk9YiAHNSjgofo4hdyXaXXU0SV6126XMh1UaGeIlORH1CvC7lEPf9LPgO1u5CLet5J24E6XshFPbdydqC+F3LlqlaP0j/CGkmPtWA9Sgmo44Vc1POR6IA6XshFPQ8M+Qg7bo2p57HQgNrdyUU9nxqyA110PF09UL8eDQtIg/6CoEU9igwobEn8Xyi9nkam7UAXTgEV6umy/WhqQGr4r2xXjerR4ID0fA3Us8PkgPRME9Szz/CAVKOMLTrWozMEpA0NpUfWtB5FBlT2a4TU4zjFDnRxNxTqMZ0oIN3kQj2+0IAqzNc1GupZotx7YQHS09GUehT/ETZm4hyTJiHhDDRp+nCuQ3QFw37/5AQ0bBK3m/fgya82VzjPhplXj9I/wkbO6V1TnzT/DDR1Zt8a/Iz5AWn0/Gr605UISHNneepzXVUJSBPnet4T3SoUkGbN+KRneaBWQJoy7zOeYotyAan/7Hcf/1MqBqTOa9B35PsUDUjnW4mm6gakhg21G7CvdEBqtSSNhrpQ9YDUZGFaDPIIDQJS+eUpPrxD9QhIhRep7MBitAlIJZeq4JCCdQpIxRas1GCyNAtIZZatyDDS9QtIBRYvfQB1tAxIqUtIPW91DUhJC0k97zQOSOHLST23egckFjVb+4AU1RCl3jUhIB2/utTzkSEB6cg1pp4H5gSkY1aaeh4bFZBWrzf1fGpaQFq36tSzRfLtHIfaffUH6Ww3cAe62tcB9Txl8g50tXErIp0dThHQ1d2S6MZxroCw3OQzEAIQECwEBAsBwUJAsBAQLAQECwHBQkCwEBAsBAQLAcFCQLAQECwEBAsBwUJAsBAQLAQECwHBQkCwEBAsBAQLAcFCQLAQECwEBAsBwUJAsBAQLAQECwHBQkCwEBAsBAQLAcFCQLAQECwEBAsBwUJAsBAQLAQECwHBQkCw/ANEuz0WA9QKYwAAAABJRU5ErkJggg==">
+</head>
+<body>
+<main>
+  <h1>Nákupy</h1>
+  <p class="sub" id="sub">Zoznam je prázdny</p>
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+
+  <div class="add">
+    <input id="inp" type="text" placeholder="Čo treba kúpiť?" autocomplete="off" enterkeyhint="done" aria-label="Nová položka">
+    <button id="addBtn" type="button">Pridať</button>
+  </div>
+  <div class="chips" id="chips" aria-label="Rýchle pridanie"></div>
+
+  <div id="out"></div>
+  <div class="foot"><button class="clear" id="clear" type="button" hidden>Vyčistiť odškrtnuté</button></div>
+</main>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">Späť</button></div>
+
+<script>
+(function(){
+  var CATS=[
+    {n:'Ovocie a zelenina',e:'🥬',k:['jablk','banán','pomaranč','citrón','hrušk','hrozn','paradaj','uhork','paprik','cibul','cesnak','zemiak','mrkv','šalát','zelen','ovoc','jahod','avokád','brokolic','špenát','tekvic']},
+    {n:'Pečivo',e:'🥖',k:['chlieb','chleb','rožok','žemľ','pečiv','bageta','croissant','koláč','múk','toast']},
+    {n:'Mliečne a vajcia',e:'🥛',k:['mlie','syr','jogurt','maslo','smotan','tvaroh','vajc','vajíč','mozzarel','eidam','kefír','termix']},
+    {n:'Mäso a ryby',e:'🍗',k:['kur','mäso','šunk','salám','klobás','párk','ryb','losos','bravč','hovädz','mleté','slanin','tuniak']},
+    {n:'Nápoje',e:'🥤',k:['voda','džús','kola','pivo','víno','káva','kávu','čaj','minerál','limonád','sirup']},
+    {n:'Domácnosť',e:'🧴',k:['mydlo','šampón','prášok','toalet','papier','utierk','vrecká','čistiac','pracie','zubn','sprchov','gél','špongi','tablet','sáčky']}
+  ];
+  var OTHER={n:'Ostatné',e:'🛒'};
+  var DEFAULTS=['Mlieko','Chlieb','Vajcia','Maslo','Jablká','Syr','Voda','Toaletný papier'];
+  var items=[],freq={};
+  try{
+    items=JSON.parse(localStorage.getItem('nz-items')||'[]');
+    freq=JSON.parse(localStorage.getItem('nz-freq')||'{}');
+  }catch(e){}
+  if(!Array.isArray(items))items=[];
+
+  function save(){try{localStorage.setItem('nz-items',JSON.stringify(items));localStorage.setItem('nz-freq',JSON.stringify(freq));}catch(e){}}
+  function catOf(t){
+    var s=t.toLowerCase();
+    for(var i=0;i<CATS.length;i++)for(var j=0;j<CATS[i].k.length;j++)if(s.indexOf(CATS[i].k[j])>-1)return CATS[i];
+    return OTHER;
+  }
+  function el(t,c,x){var d=document.createElement(t);if(c)d.className=c;if(x!==undefined)d.textContent=x;return d}
+  function esc(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+  var inp=document.getElementById('inp'),out=document.getElementById('out'),chips=document.getElementById('chips');
+  var toast=document.getElementById('toast'),tmsg=document.getElementById('tmsg'),undoBtn=document.getElementById('undo'),tT,undoFn=null;
+
+  function showToast(msg,fn){
+    tmsg.textContent=msg;undoFn=fn;toast.classList.add('show');
+    clearTimeout(tT);tT=setTimeout(function(){toast.classList.remove('show')},4500);
+  }
+  undoBtn.onclick=function(){if(undoFn)undoFn();undoFn=null;toast.classList.remove('show');};
+
+  function add(text){
+    text=text.trim();if(!text)return;
+    text=esc(text);
+    var dup=items.some(function(i){return !i.done&&i.t.toLowerCase()===text.toLowerCase()});
+    if(!dup){items.push({id:Date.now()+Math.random(),t:text,done:false});}
+    var k=text.toLowerCase();freq[k]=(freq[k]||0)+1;
+    save();render();
+  }
+
+  function row(it){
+    var r=el('div','item'+(it.done?' done':''));
+    var b=el('button','tick');b.type='button';b.setAttribute('aria-label',(it.done?'Vrátiť ':'Odškrtnúť ')+it.t);
+    b.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    var n=el('div','name',it.t);
+    var d=el('button','del','×');d.type='button';d.setAttribute('aria-label','Odstrániť '+it.t);
+    function tog(){it.done=!it.done;save();render();}
+    b.onclick=tog;n.onclick=tog;
+    d.onclick=function(){
+      var idx=items.indexOf(it);items.splice(idx,1);save();render();
+      showToast('Odstránené: '+it.t,function(){items.splice(Math.min(idx,items.length),0,it);save();render();});
+    };
+    r.appendChild(b);r.appendChild(n);r.appendChild(d);return r;
+  }
+
+  function group(title,arr){
+    var g=el('section','group');g.appendChild(el('h2','',title));
+    var l=el('div','list');arr.forEach(function(it){l.appendChild(row(it))});
+    g.appendChild(l);return g;
+  }
+
+  function renderChips(){
+    chips.innerHTML='';
+    var have={};items.forEach(function(i){if(!i.done)have[i.t.toLowerCase()]=1});
+    var names=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]}).map(esc);
+    DEFAULTS.forEach(function(d){if(names.map(function(x){return x.toLowerCase()}).indexOf(d.toLowerCase())<0)names.push(d)});
+    names.filter(function(n){return !have[n.toLowerCase()]}).slice(0,8).forEach(function(n){
+      var c=el('button','chip','+ '+n);c.type='button';c.onclick=function(){add(n)};chips.appendChild(c);
+    });
+    chips.style.display=chips.children.length?'flex':'none';
+  }
+
+  function render(){
+    out.innerHTML='';
+    var open=items.filter(function(i){return !i.done}),done=items.filter(function(i){return i.done});
+    var total=items.length;
+    document.getElementById('fill').style.width=total?Math.round(done.length/total*100)+'%':'0';
+    document.getElementById('sub').textContent=!total?'Zoznam je prázdny':
+      (open.length?'Zostáva '+open.length+' z '+total:'Všetko v košíku 🎉');
+    if(!total){
+      var e=el('div','empty');e.innerHTML='<b>🛒</b>';e.appendChild(document.createTextNode('Napíš prvú položku alebo ťukni na návrh vyššie.'));
+      out.appendChild(e);
+    }
+    var order=CATS.concat([OTHER]);
+    order.forEach(function(c){
+      var a=open.filter(function(i){return catOf(i.t)===c});
+      if(a.length)out.appendChild(group(c.e+' '+c.n,a));
+    });
+    if(done.length)out.appendChild(group('✅ V košíku',done));
+    document.getElementById('clear').hidden=!done.length;
+    renderChips();
+  }
+
+  document.getElementById('clear').onclick=function(){
+    var removed=items.filter(function(i){return i.done});
+    var snapshot=items.slice();
+    items=items.filter(function(i){return !i.done});save();render();
+    showToast('Vyčistených: '+removed.length,function(){items=snapshot;save();render();});
+  };
+  document.getElementById('addBtn').onclick=function(){add(inp.value);inp.value='';inp.focus();};
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){add(inp.value);inp.value='';}});
+  render();
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
+</script>
+</body>
+</html>
