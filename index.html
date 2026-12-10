@@ -53,6 +53,9 @@ h1{font-size:30px;font-weight:800;margin:8px 0 4px;letter-spacing:-.5px}
 .item.done .name{text-decoration:line-through;color:var(--muted)}
 .del{flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:22px;border-radius:12px;cursor:pointer}
 .del:hover{color:var(--danger)}
+.edit{flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:19px;border-radius:12px;cursor:pointer}
+.edit:hover{color:var(--accent)}
+.editinp{flex:1;min-width:0;font:inherit;font-weight:600;font-size:18px;padding:9px 12px;margin:4px 0;border-radius:12px;border:2px solid var(--accent);background:var(--bg);color:var(--ink);outline:none}
 .empty{text-align:center;color:var(--muted);padding:36px 10px;font-weight:600}
 .empty b{display:block;font-size:40px;margin-bottom:6px}
 .foot{display:flex;justify-content:center;margin-top:22px}
@@ -139,14 +142,32 @@ h1{font-size:30px;font-weight:800;margin:8px 0 4px;letter-spacing:-.5px}
     var b=el('button','tick');b.type='button';b.setAttribute('aria-label',(it.done?'Vrátiť ':'Odškrtnúť ')+it.t);
     b.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     var n=el('div','name',it.t);
+    var ed=el('button','edit','✎');ed.type='button';ed.setAttribute('aria-label','Upraviť '+it.t);
     var d=el('button','del','×');d.type='button';d.setAttribute('aria-label','Odstrániť '+it.t);
     function tog(){it.done=!it.done;save();render();}
     b.onclick=tog;n.onclick=tog;
+    function startEdit(){
+      var f=document.createElement('input');f.type='text';f.className='editinp';f.value=it.t;
+      f.setAttribute('aria-label','Upraviť položku');f.enterKeyHint='done';
+      var finished=false;
+      function finish(ok){
+        if(finished)return;finished=true;
+        var v=f.value.trim();
+        if(ok&&v&&v!==it.t){var old=it.t;it.t=esc(v);save();showToast('Upravené: '+it.t,function(){it.t=old;save();render();});}
+        render();
+      }
+      f.addEventListener('keydown',function(e){if(e.key==='Enter')finish(true);else if(e.key==='Escape')finish(false);});
+      f.addEventListener('blur',function(){finish(true)});
+      r.replaceChild(f,n);
+      ed.style.visibility='hidden';
+      f.focus();f.select();
+    }
+    ed.onclick=startEdit;
     d.onclick=function(){
       var idx=items.indexOf(it);items.splice(idx,1);save();render();
       showToast('Odstránené: '+it.t,function(){items.splice(Math.min(idx,items.length),0,it);save();render();});
     };
-    r.appendChild(b);r.appendChild(n);r.appendChild(d);return r;
+    r.appendChild(b);r.appendChild(n);r.appendChild(ed);r.appendChild(d);return r;
   }
 
   function group(title,arr){
